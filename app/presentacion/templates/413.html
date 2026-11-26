@@ -1,0 +1,9 @@
+﻿{% extends "base.html" %}
+{% block title %}Archivo demasiado grande | Verificación Legal{% endblock %}
+{% block content %}
+<section class="card empty-state">
+  <h1>Archivo demasiado grande</h1>
+  <p>El archivo supera el límite máximo permitido de 10 MB.</p>
+  <a class="btn btn-primary" href="{{ url_for('proyectos.lista') }}">Volver a proyectos</a>
+</section>
+{% endblock %}

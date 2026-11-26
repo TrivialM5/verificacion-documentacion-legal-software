@@ -1,0 +1,61 @@
+﻿{% extends "base.html" %}
+{% block title %}Catálogo documental | Verificación Legal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Catálogo configurable de documentos</h1>
+    <p class="muted">Administra tipos documentales. No se incluyen obligaciones ni referencias normativas inventadas.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('catalogo.nuevo') }}">Nuevo documento</a>
+</div>
+
+{% if documentos %}
+  <div class="table-wrap card">
+    <table>
+      <thead>
+        <tr>
+          <th>Documento</th>
+          <th>Categoría</th>
+          <th>Referencia normativa</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documentos %}
+          <tr>
+            <td>
+              <strong>{{ doc.name }}</strong>{% if doc.is_demo %} <span class="badge badge-demo">DEMO</span>{% endif %}
+              <div class="muted small">{{ doc.description }}</div>
+              <div class="small"><span class="muted">Finalidad:</span> {{ doc.purpose }}</div>
+            </td>
+            <td>{{ doc.category }}</td>
+            <td>
+              {% if doc.reference_verified and doc.normative_reference %}
+                <span class="badge badge-ok">Verificada</span>
+                <div class="small">{{ doc.normative_reference }}</div>
+              {% else %}
+                <span class="badge badge-pending">Referencia pendiente de validación</span>
+                {% if doc.normative_reference %}
+                  <div class="small muted">Texto cargado (no verificado): {{ doc.normative_reference }}</div>
+                {% endif %}
+              {% endif %}
+            </td>
+            <td class="actions">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('catalogo.editar', document_type_id=doc.id) }}">Editar</a>
+              <form method="post" action="{{ url_for('catalogo.eliminar', document_type_id=doc.id) }}" onsubmit="return confirm('¿Eliminar este tipo de documento? Se eliminarán estados asociados en proyectos.');">
+                <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state card">
+    <h2>Catálogo vacío</h2>
+    <p>No hay documentos configurados. Agrega tipos documentales según tu contexto y validación jurídica.</p>
+    <a class="btn btn-primary" href="{{ url_for('catalogo.nuevo') }}">Agregar documento</a>
+  </div>
+{% endif %}
+{% endblock %}

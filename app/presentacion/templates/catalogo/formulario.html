@@ -1,0 +1,41 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ 'Editar' if modo == 'editar' else 'Nuevo' }} documento | Verificación Legal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ 'Editar' if modo == 'editar' else 'Nuevo' }} tipo de documento</h1>
+    <p class="muted">Completa la información del catálogo. Las referencias normativas solo deben marcarse como verificadas tras validación.</p>
+  </div>
+</div>
+<section class="card">
+  <form method="post" class="form-grid">
+    <label>Nombre *
+      <input type="text" name="name" required maxlength="200" value="{{ documento.name|default('') }}">
+    </label>
+    <label>Categoría *
+      <input type="text" name="category" required maxlength="120" value="{{ documento.category|default('') }}" placeholder="Ej. Privacidad, Contractual, Seguridad">
+    </label>
+    <label>Descripción *
+      <textarea name="description" required rows="3">{{ documento.description|default('') }}</textarea>
+    </label>
+    <label>Finalidad *
+      <textarea name="purpose" required rows="3">{{ documento.purpose|default('') }}</textarea>
+    </label>
+    <label>Referencia normativa (opcional)
+      <textarea name="normative_reference" rows="3" placeholder="Ingrese solo referencias verificadas por su equipo/jurídico">{{ documento.normative_reference|default('') }}</textarea>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="reference_verified" {% if documento.reference_verified %}checked{% endif %}>
+      <span>Marcar referencia como verificada (solo si fue validada)</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="is_demo" {% if documento.is_demo %}checked{% endif %}>
+      <span>Marcar este registro como dato demostrativo</span>
+    </label>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('catalogo.lista') }}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,133 @@
+﻿{% extends "base.html" %}
+{% block title %}Verificación {{ proyecto.name }} | Verificación Legal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Verificación documental: {{ proyecto.name }}</h1>
+    <p class="muted">{{ proyecto.description }}</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('proyectos.lista') }}">Volver a proyectos</a>
+</div>
+
+<section class="grid stats">
+  <article class="card stat-card">
+    <div class="muted small">Completitud</div>
+    <div class="stat-value">{{ completion.label }}</div>
+    <div class="muted small">
+      {% if completion.percentage is not none %}
+        {{ completion.available }} de {{ completion.applicable }} documentos aplicables disponibles
+      {% else %}
+        No hay documentos aplicables para calcular porcentaje.
+      {% endif %}
+    </div>
+  </article>
+  <article class="card stat-card">
+    <div class="muted small">Pendientes</div>
+    <div class="stat-value">{{ pendientes|length }}</div>
+    <div class="muted small">Documentos en estado pendiente</div>
+  </article>
+  <article class="card stat-card">
+    <div class="muted small">Documentos en catálogo</div>
+    <div class="stat-value">{{ items|length }}</div>
+    <div class="muted small">Configurables desde el catálogo documental</div>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-header-row">
+    <h2>Resumen de pendientes</h2>
+  </div>
+  {% if pendientes %}
+    <ul class="pending-list">
+      {% for item in pendientes %}
+        <li>
+          <strong>{{ item.document.name }}</strong>
+          <span class="muted">({{ item.document.category }})</span>
+          {% if item.document.is_demo %}<span class="badge badge-demo">DEMO</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No hay documentos pendientes para este proyecto.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header-row">
+    <h2>Checklist de verificación</h2>
+    <p class="muted small">Estados permitidos: disponible, pendiente o no aplicable. Adjuntos PDF opcionales (máx. 10 MB).</p>
+  </div>
+
+  {% if items %}
+    <div class="checklist">
+      {% for item in items %}
+        {% set doc = item.document %}
+        {% set st = item.status %}
+        <article class="check-item" id="doc-{{ doc.id }}">
+          <div class="check-item-header">
+            <div>
+              <h3>{{ doc.name }} {% if doc.is_demo %}<span class="badge badge-demo">DEMO</span>{% endif %}</h3>
+              <p class="muted">{{ doc.description }}</p>
+            </div>
+            <span class="status-pill status-{{ st.status }}">{{ st.status.replace('_', ' ')|capitalize }}</span>
+          </div>
+
+          <div class="meta-grid">
+            <div><span class="muted small">Categoría</span><div>{{ doc.category }}</div></div>
+            <div><span class="muted small">Finalidad</span><div>{{ doc.purpose }}</div></div>
+            <div class="meta-full">
+              <span class="muted small">Referencia normativa</span>
+              {% if doc.reference_verified and doc.normative_reference %}
+                <div><span class="badge badge-ok">Verificada</span> {{ doc.normative_reference }}</div>
+              {% else %}
+                <div><span class="badge badge-pending">Referencia pendiente de validación</span></div>
+                {% if doc.normative_reference %}
+                  <div class="small muted">Texto cargado (no verificado): {{ doc.normative_reference }}</div>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+
+          <form method="post" action="{{ url_for('verificacion.actualizar', project_id=proyecto.id, document_type_id=doc.id) }}" enctype="multipart/form-data" class="status-form">
+            <label>Estado
+              <select name="status">
+                <option value="pendiente" {% if st.status == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="disponible" {% if st.status == 'disponible' %}selected{% endif %}>Disponible</option>
+                <option value="no_aplicable" {% if st.status == 'no_aplicable' %}selected{% endif %}>No aplicable</option>
+              </select>
+            </label>
+            <label>Adjuntar PDF opcional
+              <input type="file" name="attachment" accept="application/pdf,.pdf">
+            </label>
+            <div class="attachment-box">
+              <span class="muted small">Adjunto actual</span>
+              {% if st.attachment %}
+                <div>
+                  <a href="{{ url_for('verificacion.descargar_adjunto', project_id=proyecto.id, document_type_id=doc.id) }}">{{ st.attachment.original_filename }}</a>
+                  <div class="small muted">SHA-256: {{ st.attachment.sha256_hash }}</div>
+                </div>
+                <label class="checkbox-row small">
+                  <input type="checkbox" name="remove_attachment">
+                  <span>Eliminar adjunto actual</span>
+                </label>
+              {% else %}
+                <div class="muted small">Sin adjunto</div>
+              {% endif %}
+              <div class="legal-note">El adjunto es evidencia documental opcional y no constituye prueba automática de cumplimiento legal.</div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary btn-sm" type="submit">Guardar cambios</button>
+            </div>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state inner-empty">
+      <h3>No hay documentos en el catálogo</h3>
+      <p>Configura el catálogo documental para comenzar la verificación de este proyecto.</p>
+      <a class="btn btn-primary" href="{{ url_for('catalogo.nuevo') }}">Ir al catálogo</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

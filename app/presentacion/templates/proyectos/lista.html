@@ -1,0 +1,34 @@
+﻿{% extends "base.html" %}
+{% block title %}Proyectos | Verificación Legal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Proyectos de software</h1>
+    <p class="muted">Registra proyectos y verifica el estado de su documentación legal asociada.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('proyectos.nuevo') }}">Nuevo proyecto</a>
+</div>
+
+{% if proyectos %}
+  <div class="grid cards">
+    {% for proyecto in proyectos %}
+      <article class="card">
+        <div class="card-body">
+          <h2>{{ proyecto.name }}</h2>
+          <p>{{ proyecto.description }}</p>
+          <p class="muted small">Creado: {{ proyecto.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</p>
+        </div>
+        <div class="card-footer">
+          <a class="btn btn-secondary" href="{{ url_for('verificacion.detalle', project_id=proyecto.id) }}">Ver verificación</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state card">
+    <h2>No hay proyectos registrados</h2>
+    <p>Crea el primer proyecto para comenzar la verificación documental.</p>
+    <a class="btn btn-primary" href="{{ url_for('proyectos.nuevo') }}">Registrar proyecto</a>
+  </div>
+{% endif %}
+{% endblock %}

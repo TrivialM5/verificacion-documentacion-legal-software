@@ -1,0 +1,33 @@
+﻿# Entorno y dependencias
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Variables y configuración local
+.env
+.env.*
+!.env.example
+*.local
+
+# Base de datos y archivos locales
+instance/
+storage/uploads/
+*.sqlite3
+*.db
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Archivos internos/locales no publicables
+/outside.pdf
+/auditoria_github_contexto_legal.txt
+/instrucciones_opencode_preparar_github.txt

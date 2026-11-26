@@ -1,0 +1,24 @@
+﻿{% extends "base.html" %}
+{% block title %}Nuevo proyecto | Verificación Legal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Registrar proyecto</h1>
+    <p class="muted">Nombre y descripción son obligatorios.</p>
+  </div>
+</div>
+<section class="card">
+  <form method="post" class="form-grid">
+    <label>Nombre del proyecto *
+      <input type="text" name="name" required maxlength="200" value="{{ name|default('') }}" placeholder="Ej. Plataforma de gestión interna">
+    </label>
+    <label>Descripción *
+      <textarea name="description" required rows="4" placeholder="Describe brevemente el software y su contexto">{{ description|default('') }}</textarea>
+    </label>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('proyectos.lista') }}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Guardar proyecto</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
